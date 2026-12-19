@@ -346,7 +346,7 @@ jobs:
           - container: ghcr.io/void-linux/void-musl:latest # musl
           # https://github.com/Vanilla-OS/pico-image
           - container: ghcr.io/vanilla-os/pico:dev # glibc
-          - container: ghcr.io/vanilla-os/pico:main # glibc
+          # - container: ghcr.io/vanilla-os/pico:main # glibc
           # https://hub.docker.com/r/nixos/nix
           - container: nixos/nix:latest
     runs-on: ${{ matrix.os || 'ubuntu-24.04' }}

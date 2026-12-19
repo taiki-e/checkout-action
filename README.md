@@ -26,7 +26,7 @@ The features supported as of v1.0.0 are purely based on my use cases within publ
 Almost equivalent to:
 
 ```yaml
-- uses: actions/checkout@v6
+- uses: actions/checkout@v7
   with:
     persist-credentials: false
     token: ''
@@ -43,7 +43,7 @@ To use this action in private repositories, explicitly set `token` input option:
 Almost equivalent to:
 
 ```yaml
-- uses: actions/checkout@v6
+- uses: actions/checkout@v7
   with:
     persist-credentials: false
 ```

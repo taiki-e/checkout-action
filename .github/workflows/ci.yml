@@ -47,7 +47,9 @@ jobs:
           - os: ubuntu-22.04
           - os: ubuntu-22.04-arm
           - os: ubuntu-slim
+          - os: xcode-27
           - os: macos-26
+          - os: macos-26-intel
           - os: macos-15
           - os: macos-15-intel
           - os: windows-2025

@@ -462,8 +462,7 @@ jobs:
         env:
           CONTAINER: ${{ matrix.container }}
         if: matrix.sudo == 'doas'
-      # TODO: use the current branch instead of @main
-      - uses: taiki-e/checkout-action@main # zizmor: ignore[unpinned-uses] # For test.
+      - uses: $/
       - name: Install requirements for test
         run: |
           retry() {

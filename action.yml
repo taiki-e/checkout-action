@@ -76,7 +76,7 @@ runs:
         "${bash}" --noprofile --norc --posix "${GITHUB_ACTION_PATH:?}/src/main.sh"
       # Unset environment variables that may unexpectedly affect sh/bash behavior.
       # - Environment variables that may unexpectedly affect sh/bash behavior
-      #   must be unset here.
+      #   must be unset with env command here.
       # - Environment variables that also affect env command behavior must be
       #   replaced with harmless values in env field. e.g., LD_*, DYLD_*
       # - For such environment variables for other commands, unset them in

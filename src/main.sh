@@ -309,7 +309,7 @@ if [[ -n "${HAS_TOKEN}" ]]; then
   # Anyway, thanks to credential helper's hostname verification, sending
   # credentials to a malicious host should be prevented.
   rand() {
-    # od is probably the most common, but it isn’t installed by default on OpenWrt.
+    # od is probably the most common, but it isn't installed by default on OpenWrt.
     # NB: Sync with test in tools/ci/test-bash-func.sh.
     # Refs: https://stackoverflow.com/a/34329799
     if [[ -n "${od}" ]]; then

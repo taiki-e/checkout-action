@@ -17,7 +17,7 @@ for cmd in git sleep od hexdump awk sed grep; do
   "${cmd}" --version >&2 || true
 done
 
-expected='^ *28$'
+expected='^ *29$'
 count=$(git ls-files | LC_ALL=C wc -l)
 # BSD wc's -l emits spaces before number.
 [[ "${count}" =~ ${expected} ]] || exit 1

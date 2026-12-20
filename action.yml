@@ -12,7 +12,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - run: |
+    - name: Checkout (non-Windows)
+      run: |
         # Checkout (non-Windows)
         bail() {
           printf '::error::checkout-action: %s\n' "$*"
@@ -144,7 +145,8 @@ runs:
       if: runner.os != 'Windows'
     # Use pwsh and retry on bash startup failure to work around windows-11-arm runner bug:
     # https://github.com/actions/partner-runner-images/issues/169
-    - run: |
+    - name: Checkout (Windows)
+      run: |
         # Checkout (Windows)
         Set-StrictMode -Version Latest
         # Unset environment variables that may unexpectedly affect sh/bash behavior.

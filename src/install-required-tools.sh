@@ -110,15 +110,20 @@ elif [ -e /etc/NIXOS ]; then
   # nixos vm and nixos/nix image has /etc/nix
   base_distro=nixos
   nix_env=/run/current-system/sw/bin/nix-env
-elif [ -e /etc/os-release ]; then
+elif [ -r /etc/os-release ] || [ -r /usr/lib/os-release ]; then
+  # https://www.freedesktop.org/software/systemd/man/latest/os-release.html
+  os_release=/etc/os-release
+  if [ ! -r "${os_release}" ]; then
+    os_release=/usr/lib/os-release
+  fi
   id=''
   id_like=''
-  while IFS= read -r line; do
+  while IFS= read -r line || [ -n "${line}" ]; do
     case "${line}" in
       ID=*) id="${line#ID=}" ;;
       ID_LIKE=*) id_like="${line#ID_LIKE=}" ;;
     esac
-  done </etc/os-release
+  done <"${os_release}"
   id="${id#[\"\']}"
   id_like="${id_like#[\"\']}"
   case " ${id%[\"\']} ${id_like%[\"\']} " in

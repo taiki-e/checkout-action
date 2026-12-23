@@ -162,7 +162,9 @@ runs:
           if ($_.Value.StartsWith("() {")) { Remove-Item -LiteralPath "Env:\$($_.Key)" }
         }
         # Use binaries available at standard location to prevent path interception.
-        $bash = (Get-Command bash).Path
+        $bash = ""
+        $command = Get-Command bash -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($null -ne $command) { $bash = $command.Path }
         switch ($bash) {
           "C:\Program Files\Git\bin\bash.exe" {} # default
           "C:\msys64\usr\bin\bash.exe" {} # MSYS2

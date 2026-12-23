@@ -223,10 +223,10 @@ git_version=$("${git}" "${common_args[@]}" version)
 git_version="${git_version#git version }"
 printf 'git version: %s\n' "${git_version}"
 printf 'bash version: %s\n' "${BASH_VERSION:-}"
-# --local and --no-recurse-submodules require git 1.8.
-if [[ "${git_version}" == '1.'* ]] && [[ "${git_version}" != '1.8.'* ]] && [[ "${git_version}" != '1.9.'* ]]; then
-  warn "this action requires git 1.8+"
-fi
+# Fetching by object ID requires git 1.8.3.
+case "${git_version}" in
+  0.* | 1.[0-8] | 1.[0-7].* | 1.8.[0-2] | 1.8.[0-2][!0-9]*) bail "this action requires git 1.8.3+" ;;
+esac
 # Setting empty value via -c requires git 2.0.
 # We use local config to mitigate the impact of their absence, but using git 2.0+ is best.
 if [[ "${git_version}" == '1.'* ]]; then

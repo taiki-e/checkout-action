@@ -54,7 +54,6 @@ PYTHONUSERBASE
 refspec
 rockylinux
 rootfs
-runneradmin
 setgid
 setuid
 sles

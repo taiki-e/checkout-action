@@ -41,14 +41,10 @@ resolve_path() {
 # ------------------------------------------------------------------------------
 # Preparation
 
-is_fake_home=''
 case "${RUNNER_OS}" in
   Windows)
     # See action.yml.
     printf '' >|"${USERPROFILE}/.checkout-action-init"
-    if [[ "${HOME}" == '/home/'* ]]; then
-      is_fake_home=1
-    fi
     ;;
 esac
 
@@ -247,12 +243,15 @@ fi
 # variables or configs: https://git-scm.com/docs/git-init#_template_directory
 g "${git}" "${common_args[@]}" -c advice.defaultBranchName=false init --template=''
 
-# error: could not lock config file C:/tools/cygwin/home/runneradmin/.gitconfig: No such file or directory
-# error: could not lock config file C:/msys64/home/runneradmin/.gitconfig: No such file or directory
-if [[ -n "${is_fake_home}" ]]; then
-  g "${git}" "${common_args[@]}" config --global --add safe.directory "${wd}" || :
-else
-  g "${git}" "${common_args[@]}" config --global --add safe.directory "${wd}"
+if ! diagnosis=$(LC_ALL=C "${git}" "${common_args[@]}" rev-parse --git-dir 2>&1); then
+  case "${diagnosis}" in
+    *'detected dubious ownership'* | *'unsafe repository'*) ;;
+    *) bail "${diagnosis}" ;;
+  esac
+  if ! "${git}" "${common_args[@]}" config --global --add safe.directory "${wd}"; then
+    warn "could not set safe.directory globally; setting it only for this action"
+    common_args+=(-c "safe.directory=${wd}")
+  fi
 fi
 
 g "${git}" "${common_args[@]}" remote add origin "${repository_url}"

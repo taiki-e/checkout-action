@@ -75,7 +75,7 @@ On Linux, if any required tools are missing, this action will [attempt to instal
 On other platforms, at least the following tools are required:
 
 - bash 3.2+
-- git 1.8.3+ (when using `token` input option, it is recommended using git 2.0+ for security reasons)
+- git 1.8.3+ (when using `token` input option, it is recommended using git 2.1.1+ for security reasons)
 
 Known environments affected by the above version requirements are CentOS 6 (EoL on 2020-11), Ubuntu 12.04 (EoL on 2017-04), and Debian 7 (EoL on 2016-04), using git 1.7 (see "Install requirements (CentOS)" in [our CI config](https://github.com/taiki-e/checkout-action/blob/HEAD/.github/workflows/ci.yml) for example of workaround on CentOS 6).
 

@@ -227,16 +227,17 @@ printf 'bash version: %s\n' "${BASH_VERSION:-}"
 case "${git_version}" in
   0.* | 1.[0-8] | 1.[0-7].* | 1.8.[0-2] | 1.8.[0-2][!0-9]*) bail "this action requires git 1.8.3+" ;;
 esac
-# Setting empty value via -c requires git 2.0.
+# Before Git 2.1.1, -c key= is parsed as a key without a value.
 # We use local config to mitigate the impact of their absence, but using git 2.0+ is best.
-if [[ "${git_version}" == '1.'* ]]; then
-  if [[ -n "${HAS_TOKEN}" ]]; then
-    warn "when using 'token' input option, it is recommended using git 2.0+ for security reasons"
-  fi
-  has_c_flag_with_empty_val=''
-else
-  has_c_flag_with_empty_val=1
-fi
+case "${git_version}" in
+  1.* | 2.0.* | 2.1.0 | 2.1.0[!0-9]*)
+    if [[ -n "${HAS_TOKEN}" ]]; then
+      warn "when using 'token' input option, it is recommended using git 2.1.1+ for security reasons"
+    fi
+    has_c_flag_with_empty_val=''
+    ;;
+  *) has_c_flag_with_empty_val=1 ;;
+esac
 
 # Disable template to avoid needless copy of sample hooks and reduce risk of hook injections in
 # compromised environments. This option takes precedence, so there is no need to modify environment

@@ -43,9 +43,6 @@ if [ "${RUNNER_OS}" != 'Linux' ]; then
 fi
 bash=$(command -v bash 2>/dev/null || :)
 git=$(command -v git 2>/dev/null || :)
-if [ -n "${bash}" ] && [ -n "${git}" ]; then
-  bail 'internal error: unreachable'
-fi
 
 # This prevents tokens from being exposed to subprocesses via environment variables.
 # Note that this does not prevent token leaks via reading `/proc/*/environ`.
@@ -292,10 +289,16 @@ fi
 if [ -z "${git}" ]; then
   case "${base_distro}" in
     debian) set -- "$@" ca-certificates git ;;
-    openwrt) set -- "$@" git git-http ;;
     gentoo) set -- "$@" dev-vcs/git ;;
     *) set -- "$@" git ;;
   esac
+fi
+# OpenWrt packages HTTPS support separately from git.
+if [ "${base_distro}" = 'openwrt' ] && [ ! -x /usr/lib/git-core/git-remote-https ]; then
+  set -- "$@" git-http
+fi
+if [ "$#" -eq 0 ]; then
+  exit 0
 fi
 ifs="${IFS}"
 IFS=' '

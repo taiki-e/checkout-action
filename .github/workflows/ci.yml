@@ -465,6 +465,10 @@ jobs:
         env:
           CONTAINER: ${{ matrix.container }}
         if: matrix.sudo == 'doas'
+      - name: Install bash and git without git-http
+        run: /usr/bin/apk --no-cache add bash git
+        shell: sh
+        if: startsWith(matrix.container, 'openwrt/rootfs:x86-64-25.')
       - uses: $/
       - name: Install requirements for test
         run: |

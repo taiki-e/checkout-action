@@ -59,7 +59,8 @@ runs:
         # Install missing required tools from system package manager on Linux.
         # See src/install-required-tools.sh for more.
         if [ "${RUNNER_OS}" = 'Linux' ]; then
-          if ! command -v bash >/dev/null 2>&1 || ! command -v git >/dev/null 2>&1; then
+          # OpenWrt packages HTTPS support separately from git.
+          if ! command -v bash >/dev/null 2>&1 || ! command -v git >/dev/null 2>&1 || [ ! -x /usr/lib/git-core/git-remote-https ]; then
             /bin/sh "${GITHUB_ACTION_PATH:?}/src/install-required-tools.sh"
           fi
         fi

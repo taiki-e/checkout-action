@@ -10,6 +10,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Support SHA-256 repository.
+
 - Support checking out private repository. ([#16](https://github.com/taiki-e/checkout-action/pull/16))
 
   To use this action in private repositories, explicitly set `token` input option:

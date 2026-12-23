@@ -241,7 +241,18 @@ fi
 # Disable template to avoid needless copy of sample hooks and reduce risk of hook injections in
 # compromised environments. This option takes precedence, so there is no need to modify environment
 # variables or configs: https://git-scm.com/docs/git-init#_template_directory
-g "${git}" "${common_args[@]}" -c advice.defaultBranchName=false init --template=''
+init_args=(init --template='')
+case "${#INPUT_SHA}" in
+  40) export GIT_DEFAULT_HASH=sha1 ;;
+  64)
+    export GIT_DEFAULT_HASH=sha256
+    # --object-format=sha256 to prevent old Git without SHA-256 support which ignores
+    # GIT_DEFAULT_HASH creates a SHA-1 repository.
+    init_args+=(--object-format=sha256)
+    ;;
+  *) bail "invalid github.sha" ;;
+esac
+g "${git}" "${common_args[@]}" -c advice.defaultBranchName=false "${init_args[@]}"
 
 if ! diagnosis=$(LC_ALL=C "${git}" "${common_args[@]}" rev-parse --git-dir 2>&1); then
   case "${diagnosis}" in

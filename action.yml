@@ -205,7 +205,7 @@ runs:
         }
         Write-Output "::error::checkout-action: checkout failed due to bash startup failure (<https://github.com/actions/partner-runner-images/issues/169>); this maybe resolved by re-running job"
         exit 1
-      shell: pwsh
+      shell: pwsh -NoProfile -Command ". '{0}'" # zizmor: ignore[misfeature] false positive
       env:
         # NB: Sync with non-Windows step.
         INPUT_TOKEN: ${{ inputs.token }}

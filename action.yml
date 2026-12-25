@@ -32,7 +32,7 @@ runs:
         #   Note that sed/awk (both not currently used in this action) are not always available by default,
         #   e.g.,:
         #   - no sed: nixos/nix, photon:1.0
-        #   - no awk: opensuse/tumbleweed, nixos/nix, openmandriva/cooker, photon
+        #   - no awk: opensuse/tumbleweed, nixos/nix, openmandriva/cooker (as of 2026-12-25), photon
         # On NixOS:
         # - bash and POSIX utilities are available at /run/current-system/sw/bin or /run/wrappers/bin.
         #   On nixos/nix image (which has no /etc/NIXOS), they are available at /root/.nix-profile/bin.

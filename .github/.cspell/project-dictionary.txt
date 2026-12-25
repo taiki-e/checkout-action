@@ -11,7 +11,6 @@ AWKPATH
 azurelinux
 bsdextrautils
 bsdmainutils
-Cachy
 cachyos
 chainguard
 clangarm
@@ -42,7 +41,6 @@ opkg
 oraclelinux
 PERLIO
 PERLLIB
-pico
 pluginconf
 PYTHONHASHSEED
 PYTHONHOME

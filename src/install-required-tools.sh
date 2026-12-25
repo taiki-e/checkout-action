@@ -75,14 +75,13 @@ base_distro=''
 if [ -e /etc/debian_version ]; then
   # debian 6 has no /etc/os-release, but has /etc/debian_version
   # debian 7+ has /etc/debian_version and ID debian
-  # ubuntu (at least 12.04+) and devuan have /etc/debian_version and ID_LIKE debian
+  # ubuntu (at least 12.04+) and devuan/kalilinux/vanilla (as of 2026-12-25) have /etc/debian_version and ID_LIKE debian
   base_distro=debian
 elif [ -e /etc/redhat-release ] || [ -e /etc/photon-release ] || [ -e /etc/openEuler-release ]; then
   # rhel/centos 6 has no /etc/os-release, but has /etc/redhat-release
-  # rhel/centos 7+ and fedora/almalinux/rockylinux/oraclelinux/mageia have /etc/redhat-release and ID_LIKE fedora
-  # amazonlinux/azurelinux have no /etc/redhat-release, but has ID_LIKE fedora
-  # openmandriva has no ID_LIKE fedora, but has /etc/redhat-release and ID openmandriva
-  # altlinux (at least p8+) has no ID_LIKE fedora, but has /etc/redhat-release and /etc/altlinux-release and ID altlinux
+  # rhel/centos 7+, fedora/almalinux, and rockylinux/oraclelinux/mageia (as of 2026-12-25) have /etc/redhat-release and ID_LIKE fedora
+  # amazonlinux and azurelinux (as of 2026-12-25) have no /etc/redhat-release, but has ID_LIKE fedora
+  # openmandriva (as of 2026-12-25) and altlinux have no ID_LIKE fedora, but has /etc/redhat-release
   # photon (at least 1.0+) has no /etc/redhat-release and ID_LIKE fedora, but has /etc/photon-release and ID photon
   # wrlinux lts 19-22 has no /etc/redhat-release and ID_LIKE fedora, but has ID wrlinux-graphics
   # wrlinux lts 23 full has no /etc/redhat-release and ID_LIKE fedora, but has ID wrdistro
@@ -98,7 +97,7 @@ elif [ -e /etc/openwrt_release ]; then
   base_distro=openwrt
 elif [ -e /etc/arch-release ] || [ -e /etc/artix-release ]; then
   # archlinux has /etc/arch-release and ID arch
-  # cachyos/manjarolinux have /etc/arch-release and ID_LIKE arch
+  # cachyos/manjarolinux (as of 2026-12-25) have /etc/arch-release and ID_LIKE arch
   # artixlinux has no /etc/arch-release and ID arch, but /etc/artix-release and ID artix
   base_distro=arch
 elif [ -e /etc/SuSE-release ]; then
@@ -134,7 +133,7 @@ elif [ -r /etc/os-release ] || [ -r /usr/lib/os-release ]; then
     # Ubuntu and some Ubuntu-based distro have ID_LIKE debian, but some Ubuntu-based distro have only ID_LIKE ubuntu: https://github.com/search?q=repo%3Achef%2Fos_release+%2FID_LIKE%3D.*ubuntu%2F&type=code
     *\ debian\ * | *\ ubuntu\ *) base_distro=debian ;;
     # photon/wrlinux is not Fedora-based, but uses tdnf/dnf.
-    *\ fedora\ * | *\ openmandriva\ * | *\ altlinux\ * | *\ photon\ * | *\ wrlinux* | *\ wrdistro* | *\ openEuler\ *) base_distro=fedora ;;
+    *\ fedora\ * | *\ photon\ * | *\ wrlinux* | *\ wrdistro* | *\ openEuler\ *) base_distro=fedora ;;
     # Old SLE don't have ID/ID_LIKE suse https://github.com/search?q=repo%3Achef%2Fos_release+%2FID%3D.*sle%28s%7Cd%29%2F&type=code
     *\ suse\ * | *\ sles* | *\ sled*) base_distro=suse ;;
     *\ arch\ * | *\ artix\ *) base_distro=arch ;;

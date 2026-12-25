@@ -154,8 +154,17 @@ runs:
         # See comment on shell field in action.yml for more.
         # NB: Sync with it.
         $remove_env = @('IFS','CDPATH','ENV','BASH_ENV','PS4','GLOBIGNORE','BASHOPTS','SHELLOPTS','FPATH')
+        # Unset environment variables that affect git.
+        # See main.sh for more. This is also needed here because environment variable names are
+        # case-insensitive on Windows.
+        # NB: Sync with main.sh.
+        $remove_env += @('http_proxy','https_proxy','all_proxy')
+        $keep_env = @('GIT_LFS_SKIP_SMUDGE','GIT_SSL_CAINFO','GIT_SSL_CAPATH')
         foreach ($name in $remove_env) {
           if (Test-Path -LiteralPath "Env:$name") { Remove-Item -LiteralPath "Env:\$name" }
+        }
+        (Get-ChildItem Env:*) | ForEach-Object {
+          if (($_.Key -like 'GIT_*') -and -not ($keep_env -contains $_.Key)) { Remove-Item -LiteralPath "Env:\$($_.Key)" }
         }
         # NB: Sync with tools/ci/test-bash-func-pwsh.ps1.
         (Get-ChildItem Env:*) | ForEach-Object {

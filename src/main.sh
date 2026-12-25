@@ -65,6 +65,17 @@ unset PERLLIB PERL5LIB PERL5OPT PERLIO PERLIO_DEBUG PERL5DB PERL5SHELL PERL_HASH
 # NB: Sync with install-required-tools.sh.
 unset PYTHONHOME PYTHONPATH PYTHONPLATLIBDIR PYTHONSTARTUP PYTHONINSPECT PYTHONHASHSEED PYTHONUSERBASE PYTHONHTTPSVERIFY
 export PYTHONSAFEPATH=1
+# Unset most environment variables that affect git, since many of them can be used to execute
+# arbitrary commands (e.g., GIT_ASKPASS), redirect connections (e.g., GIT_PROXY_COMMAND), or leak
+# environment variables to files (e.g., GIT_TRACE_REDACT).
+# NB: Sync with Windows step in action.yml.
+for name in "${!GIT_@}"; do
+  case "${name}" in
+    GIT_LFS_SKIP_SMUDGE) continue ;;
+    GIT_SSL_CAINFO | GIT_SSL_CAPATH) continue ;; # TODO: unset if capath is non-standard location
+  esac
+  unset "${name}"
+done
 
 sleep=$(resolve_path sleep)
 if [[ -n "${sleep}" ]]; then
@@ -167,8 +178,6 @@ esac
 # ------------------------------------------------------------------------------
 # Checkout
 
-# This prevents tokens from being exposed to log when tracing is activated.
-unset GIT_TRACE_REDACT GIT_TRACE2_REDACT GIT_CURL_VERBOSE GIT_TRACE_CURL
 # Since we currently do not support checking out other repositories, this should always be enforced.
 # https://github.blog/security/application-security/improving-git-protocol-security-github/
 export GIT_ALLOW_PROTOCOL=https:ssh
@@ -277,14 +286,14 @@ g "${git}" "${common_args[@]}" config --local gc.auto 0
 
 # Disable askPass to prevent arbitrary code execution if authentication fails.
 # Enforce sslVerify to ensure security of https.
-unset GIT_ASKPASS GIT_SSL_NO_VERIFY
+# (GIT_ASKPASS and GIT_SSL_NO_VERIFY are already unset.)
 fetch_args=(
   -c core.askPass=/dev/null
   -c "http.${repository_url}.sslVerify=true"
   -c "https.${repository_url}.sslVerify=true"
 )
 # Block URL manipulation via proxy.
-unset GIT_PROXY_COMMAND http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
 if [[ -n "${has_c_flag_with_empty_val}" ]]; then
   fetch_args+=(
     -c "http.${repository_url}.proxy="

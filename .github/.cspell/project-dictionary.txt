@@ -12,6 +12,8 @@ azurelinux
 bsdextrautils
 bsdmainutils
 cachyos
+CAINFO
+CAPATH
 chainguard
 clangarm
 cmdline

@@ -60,6 +60,13 @@ unset PERLLIB PERL5LIB PERL5OPT PERLIO PERLIO_DEBUG PERL5DB PERL5SHELL PERL_HASH
 # NB: Sync with main.sh.
 unset PYTHONHOME PYTHONPATH PYTHONPLATLIBDIR PYTHONSTARTUP PYTHONINSPECT PYTHONHASHSEED PYTHONUSERBASE PYTHONHTTPSVERIFY
 export PYTHONSAFEPATH=1
+# Unset environment variables that may unexpectedly affect package managers.
+# - https://manpages.debian.org/stable/apt/apt.conf.5.en.html
+# - https://manpages.debian.org/stable/dpkg/dpkg.1.en.html
+# - https://man7.org/linux/man-pages/man8/rpm-common.8.html
+# - https://en.opensuse.org/Archive:Zypper_manual
+# - https://wiki.alpinelinux.org/wiki/Alpine_Package_Keeper_(APK)
+unset APT_CONFIG DPKG_ADMINDIR DPKG_ROOT RPM_CONFIGDIR ZYPP_CONF APK_CONFIG
 
 # Detect distribution.
 # Note that we don't do package manager command based detection here because there might be another

@@ -1,3 +1,4 @@
+ADMINDIR
 almalinux
 altlinux
 amazonlinux
@@ -15,6 +16,7 @@ cachyos
 chainguard
 clangarm
 cmdline
+CONFIGDIR
 cygdrive
 devuan
 doas
@@ -69,3 +71,4 @@ wolfi
 wrdistro
 wrlx
 xbps
+ZYPP

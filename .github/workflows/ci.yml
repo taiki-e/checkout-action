@@ -113,13 +113,14 @@ jobs:
           # Fedora/RHEL-based
           # https://hub.docker.com/_/fedora
           - container: fedora:rawhide
-          - container: fedora:44 # git 2.54
-          - container: fedora:44
+          - container: fedora:45 # git 2.98
+          - container: fedora:45
             sudo: sudo
-          - container: fedora:44
+          - container: fedora:45
             sudo: doas
-          - container: fedora:43 # git 2.54
+          - container: fedora:44 # git 2.56
           # Skip intermediate versions that have reached EoL by default.
+          # - container: fedora:43 # git 2.56, EoL
           # - container: fedora:42 # git 2.54, EoL
           # - container: fedora:41 # git ?, EoL
           # - container: fedora:40 # git ?, EoL
@@ -157,6 +158,7 @@ jobs:
           - container: almalinux:8 # git 2.43
           - container: almalinux:8-minimal # git 2.43
           # https://hub.docker.com/_/amazonlinux
+          - container: amazonlinux:2027 # git 2.55
           - container: amazonlinux:2023 # git 2.50
           - container: amazonlinux:2 # git 2.47
           - container: amazonlinux:1 # git 2.38, EoL
@@ -197,7 +199,8 @@ jobs:
           # https://hub.docker.com/r/opensuse/tumbleweed
           # https://hub.docker.com/r/opensuse/leap
           # https://hub.docker.com/r/opensuse/archive
-          # - container: opensuse/tumbleweed:latest # TODO: zypper timeout
+          - container: opensuse/tumbleweed:latest
+          - container: opensuse/leap:16.1 # git 2.53
           - container: opensuse/leap:16.0 # git 2.51
           # Skip intermediate versions that have reached EoL by default.
           # - container: opensuse/leap:15.6 # git 2.51, EoL
@@ -209,18 +212,19 @@ jobs:
           # - container: opensuse/leap:15.0 # git 2.16, EoL
           # - container: opensuse/archive:42.3 # git ?, EoL
           # - container: opensuse/archive:42.2 # git ?, EoL
-          # - container: opensuse/archive:42.1 # bash 4.2, git ?, EoL # zypper fail
-          - container: opensuse/archive:13.2 # bash 4.2, git 2.1, EoL
+          # - container: opensuse/archive:42.1 # git ?, EoL # zypper fail
+          - container: opensuse/archive:13.2 # git 2.1, EoL
           # opensuse/archive:13.1 image uses legacy image format.
           # --------------------------------------------------------------------
           # apk
           # https://hub.docker.com/_/alpine
           - container: alpine:edge
-          - container: alpine:3.24 # git 2.54
-          - container: alpine:3.24
+          - container: alpine:3.25 # git 2.56
+          - container: alpine:3.25
             sudo: sudo
-          - container: alpine:3.24
+          - container: alpine:3.25
             sudo: doas
+          - container: alpine:3.24 # git 2.54
           - container: alpine:3.23 # git 2.52
           - container: alpine:3.22 # git 2.49
           # Skip intermediate versions that have reached EoL by default.
@@ -249,7 +253,7 @@ jobs:
           # https://hub.docker.com/r/openwrt/rootfs
           - container: openwrt/rootfs:x86-64 # apk
           - container: openwrt/rootfs:x86-64-25.12.3 # git 2.50, apk
-          - container: openwrt/rootfs:x86-64-24.10.6 # git 2.50, opkg
+          - container: openwrt/rootfs:x86-64-24.10.6 # git 2.50, opkg, EoL
           # Skip intermediate versions that have reached EoL by default.
           # - container: openwrt/rootfs:x86-64-23.05.6 # git 2.43, opkg, EoL
           # - container: openwrt/rootfs:x86-64-22.03.7 # git ?, opkg, EoL
@@ -398,10 +402,10 @@ jobs:
             return "${status}"
           }
           case "${CONTAINER}" in
-            debian/eol* | debian:9-* | debian:10-* | ubuntu:20.* | ubuntu:1[0-9].*)  retry /usr/bin/apt-get -o Acquire::Retries=10 -qq update && retry /usr/bin/apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends bsdmainutils ;;
+            debian/eol* | debian:9-* | debian:10-* | ubuntu:20.* | ubuntu:1[0-9].*) retry /usr/bin/apt-get -o Acquire::Retries=10 -qq update && retry /usr/bin/apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends bsdmainutils ;;
             ubuntu-slim) retry /usr/bin/sudo /usr/bin/apt-get -o Acquire::Retries=10 -qq update && retry /usr/bin/sudo /usr/bin/apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends bsdextrautils ;;
             debian* | ubuntu*) retry /usr/bin/apt-get -o Acquire::Retries=10 -qq update && /usr/bin/apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends bsdextrautils ;;
-            fedora:rawhide) retry /usr/bin/dnf install -y util-linux ;;
+            fedora:45 | fedora:rawhide) retry /usr/bin/dnf install -y util-linux ;;
             windriver/wrlx-image:lts*-minimal | windriver/wrlx-image:latest) retry /usr/bin/dnf install -y coreutils util-linux-hexdump ;;
             windriver/*) retry /usr/bin/dnf install -y util-linux-hexdump ;;
             photon:1.0) retry /usr/bin/tdnf install -y gawk sed ;;

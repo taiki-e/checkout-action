@@ -65,6 +65,21 @@ unset PERLLIB PERL5LIB PERL5OPT PERLIO PERLIO_DEBUG PERL5DB PERL5SHELL PERL_HASH
 # NB: Sync with install-required-tools.sh.
 unset PYTHONHOME PYTHONPATH PYTHONPLATLIBDIR PYTHONSTARTUP PYTHONINSPECT PYTHONHASHSEED PYTHONUSERBASE PYTHONHTTPSVERIFY
 export PYTHONSAFEPATH=1
+# Unset environment variables that specify CA certificates, unless they refer to
+# system-wide ones (nixos/nix image sets them by default).
+is_trusted_ca() {
+  case "$1" in
+    # `:` is a separator of multiple directories.
+    *:* | */../* | */..) return 1 ;;
+    /etc/* | /usr/lib/* | /usr/share/* | /nix/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+for name in SSL_CERT_FILE SSL_CERT_DIR NIX_SSL_CERT_FILE; do
+  if ! is_trusted_ca "${!name:-}"; then
+    unset "${name}"
+  fi
+done
 # Unset most environment variables that affect git, since many of them can be used to execute
 # arbitrary commands (e.g., GIT_ASKPASS), redirect connections (e.g., GIT_PROXY_COMMAND), or leak
 # environment variables to files (e.g., GIT_TRACE_REDACT).
@@ -72,7 +87,11 @@ export PYTHONSAFEPATH=1
 for name in "${!GIT_@}"; do
   case "${name}" in
     GIT_LFS_SKIP_SMUDGE) continue ;;
-    GIT_SSL_CAINFO | GIT_SSL_CAPATH) continue ;; # TODO: unset if capath is non-standard location
+    GIT_SSL_CAINFO | GIT_SSL_CAPATH)
+      if is_trusted_ca "${!name}"; then
+        continue
+      fi
+      ;;
   esac
   unset "${name}"
 done

@@ -156,14 +156,18 @@ else
   sleep() { :; }
 fi
 retry() {
-  for i in 1 2 3 4 5 6 7 8 9 10; do
-    if "$@"; then
+  for delay in 0 1 2 4 8 16 32 64; do
+    if [ "${delay}" != '0' ] && [ -n "${sleep}" ]; then
+      printf >&2 '%s fetch failed, retrying in %s seconds...\n' "$2" "${delay}"
+      sleep "${delay}"
+    fi
+    status=0
+    "$@" || status=$?
+    if [ "${status}" = '0' ]; then
       return 0
-    else
-      sleep "${i}"
     fi
   done
-  "$@"
+  return "${status}"
 }
 sudo=$(resolve_path sudo)
 if [ -z "${sudo}" ]; then

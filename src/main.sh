@@ -75,14 +75,19 @@ else
   sleep() { :; }
 fi
 retry() {
-  for i in {1..10}; do
-    if "$@"; then
+  builtin local delay status
+  for delay in 0 1 2 4 8 16 32 64; do
+    if [[ "${delay}" != 0 && -n "${sleep}" ]]; then
+      printf >&2 '%s fetch failed, retrying in %s seconds...\n' "$2" "${delay}"
+      sleep "${delay}"
+    fi
+    status=0
+    "$@" || status=$?
+    if [[ "${status}" == 0 ]]; then
       return 0
-    else
-      sleep "${i}"
     fi
   done
-  "$@"
+  return "${status}"
 }
 git=$(resolve_path git)
 case "${RUNNER_OS}" in
@@ -306,6 +311,28 @@ IFS=' '
 cmd="${git} ${common_args[*]} ${fetch_args[*]} origin ${fetch_refs[*]}"
 IFS=$'\n\t'
 printf '::group::%s\n' "${cmd}"
+retry_fetch() {
+  builtin local delay status
+  for delay in 0 1 2 4 8 16 32 64; do
+    if [[ "${delay}" != 0 && -n "${sleep}" ]]; then
+      printf >&2 'git fetch failed, retrying in %s seconds...\n' "${delay}"
+      sleep "${delay}"
+    fi
+    status=0
+    if [[ -n "${HAS_TOKEN}" ]]; then
+      rand
+      INPUT_TOKEN="${token}" \
+        "$@" -c "url.${repository_url}.insteadOf=${rand}" \
+        "${fetch_args[@]}" "${rand}" "${fetch_refs[@]}" 2>&1 || status=$?
+    else
+      "$@" "${fetch_args[@]}" origin "${fetch_refs[@]}" 2>&1 || status=$?
+    fi
+    if [[ "${status}" == 0 ]]; then
+      return 0
+    fi
+  done
+  return "${status}"
+}
 if [[ -n "${HAS_TOKEN}" ]]; then
   # In url.*.insteadOf, global/local config is preferred over -c when URL is
   # the same. (In most options, -c is preferred over global/local config when
@@ -338,22 +365,6 @@ if [[ -n "${HAS_TOKEN}" ]]; then
     fi
     bail "internal error: failed to generate random value"
   }
-  retry_fetch() {
-    for i in {1..10}; do
-      rand
-      if INPUT_TOKEN="${token}" \
-        "$@" -c "url.${repository_url}.insteadOf=${rand}" \
-        "${fetch_args[@]}" "${rand}" "${fetch_refs[@]}" 2>&1; then
-        return 0
-      else
-        sleep "${i}"
-      fi
-    done
-    rand
-    INPUT_TOKEN="${token}" \
-      "$@" -c "url.${repository_url}.insteadOf=${rand}" \
-      "${fetch_args[@]}" "${rand}" "${fetch_refs[@]}" 2>&1
-  }
   # The first credential.helper= is needed to ignore existing credential helpers.
   if [[ -n "${has_c_flag_with_empty_val}" ]]; then
     first_credential_helper=(-c credential.helper=)
@@ -382,7 +393,7 @@ if [ "${protocol}" = "${INPUT_PROTOCOL}" ] && [ "${host}" = "${INPUT_HOSTNAME}" 
 fi
 }; f'
 else
-  retry "${git}" "${common_args[@]}" "${fetch_args[@]}" origin "${fetch_refs[@]}" 2>&1
+  retry_fetch "${git}" "${common_args[@]}"
 fi
 printf '::endgroup::\n'
 

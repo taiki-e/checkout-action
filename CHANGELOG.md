@@ -32,6 +32,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
   Unlike actions/checkout (which writes credentials to disk as plaintext even when `persist-credentials` is set to `false`, when git is available), this action does not write credentials to disk even if `token` input option is set.
 
+- Improve robustness for temporary network failures.
+
 - Improve support for OpenWrt 25.12+.
 
 ## [1.4.2] - 2026-04-04

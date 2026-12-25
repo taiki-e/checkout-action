@@ -361,126 +361,114 @@ jobs:
           tail -n +1 /etc/*version >&2 || true
         shell: sh
         if: runner.os == 'Linux'
-      - name: Setup MSYS2 bash
-        run: |
-          printf '%s\n' 'C:\msys64\mingw32\bin' >>"${GITHUB_PATH}"
-          printf '%s\n' 'C:\msys64\usr\bin' >>"${GITHUB_PATH}"
-        if: matrix.bash == 'msys2'
-      - name: Setup Cygwin bash
-        run: |
-          choco install --no-progress --requirechecksums cygwin
-          printf '%s\n' 'C:\tools\cygwin\bin' >>"${GITHUB_PATH}"
-          printf '%s\n' 'C:\tools\cygwin\usr\bin' >>"${GITHUB_PATH}"
-        if: matrix.bash == 'cygwin'
-      - name: Install requirements (old Debian)
-        run: |
-          # In Debian, the old repositories is removed from the main mirrors some time after end of LTS.
-          codename=$(grep -E '^VERSION_CODENAME=' /etc/os-release | cut -d= -f2)
-          sed -i /etc/apt/sources.list -e 's/deb.debian.org/archive.debian.org/g' \
-            -e 's|security.debian.org|archive.debian.org/|g' \
-            -e "/${codename}-updates/d"
-        if: startsWith(matrix.container, 'debian:9') || startsWith(matrix.container, 'debian:10') || startsWith(matrix.container, 'debian:11')
-      - name: Install requirements (CentOS)
+      - name: Install requirements
         run: |
           retry() {
-            for i in {1..10}; do
-              if "$@"; then
+            for delay in 0 1 2 4 8 16 32 64; do
+              if [ "${delay}" != '0' ]; then
+                printf >&2 '%s fetch failed, retrying in %s seconds...\n' "$2" "${delay}"
+                sleep "${delay}"
+              fi
+              status=0
+              "$@" || status=$?
+              if [ "${status}" = '0' ]; then
                 return 0
-              else
-                sleep "${i}"
               fi
             done
-            "$@"
-          }
-          # In CentOS, the old repositories is removed from the main mirrors just after EoL.
-          # https://github.com/rust-lang/rust/pull/126352
-          sed -i /etc/yum.repos.d/*.repo -e 's!^mirrorlist!#mirrorlist!' \
-            -e 's!^#baseurl=http://mirror.centos.org/!baseurl=https://vault.centos.org/!'
-          sed -i 's/enabled=1/enabled=0/' /etc/yum/pluginconf.d/fastestmirror.conf
-          if [[ "${CONTAINER}" == 'centos:6' ]]; then
-            # CentOS 6's git (1.7.1) has no --local/--no-recurse-submodules.
-            # And even if we don't pass those flags, that version of git will not work
-            # anyway due to of "fatal: Couldn't find remote ref" error.
-            retry yum install -y openssh-clients perl perl-Error perl-TermReadKey rsync
-            retry rpm -i \
-              https://vault.ius.io/el6/x86_64/packages/p/perl-Git18-1.8.5.5-4.ius.el6.noarch.rpm \
-              https://vault.ius.io/el6/x86_64/packages/g/git18-1.8.5.5-4.ius.el6.x86_64.rpm
-          fi
-        env:
-          CONTAINER: ${{ matrix.container }}
-        if: startsWith(matrix.container, 'centos')
-      - name: Install sudo
-        run: |
-          retry() {
-            for i in 1 2 3 4 5 6 7 8 9 10; do
-              if "$@"; then
-                return 0
-              else
-                sleep "${i}"
-              fi
-            done
-            "$@"
+            return "${status}"
           }
           case "${CONTAINER}" in
-            debian* | ubuntu*) retry /usr/bin/apt-get -o Acquire::Retries=10 -qq update && /usr/bin/apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends sudo ;;
-            almalinux*-minimal) retry /usr/bin/microdnf install -y sudo ;;
-            fedora* | almalinux*) retry /usr/bin/dnf install -y sudo ;;
-            centos*) retry /usr/bin/yum install -y sudo ;;
-            opensuse*) retry /usr/bin/zypper install -y sudo ;;
-            alpine*) retry /sbin/apk --no-cache add sudo ;;
-            openwrt/rootfs:x86-64-1[0-9].* | openwrt/rootfs:x86-64-2[0-4].*)
-              /bin/mkdir -p -- /var/lock
-              retry /bin/opkg update
-              retry /bin/opkg install sudo
+            debian:9* | debian:1[0-1]*)
+              # In Debian, the old repositories is removed from the main mirrors some time after end of LTS.
+              codename=$(grep -E '^VERSION_CODENAME=' /etc/os-release | cut -d= -f2)
+              sed -i /etc/apt/sources.list -e 's/deb.debian.org/archive.debian.org/g' \
+                -e 's|security.debian.org|archive.debian.org/|g' \
+                -e "/${codename}-updates/d"
               ;;
-            openwrt*) retry /usr/bin/apk --no-cache add sudo ;;
-            archlinux*) retry /usr/bin/pacman -Sy --noconfirm sudo ;;
-            *) exit 1 ;;
-          esac
-        shell: sh -eux {0}
-        env:
-          CONTAINER: ${{ matrix.container }}
-        if: matrix.sudo == 'sudo'
-      - name: Install doas
-        run: |
-          retry() {
-            for i in 1 2 3 4 5 6 7 8 9 10; do
-              if "$@"; then
-                return 0
-              else
-                sleep "${i}"
+            centos*)
+              # In CentOS, the old repositories is removed from the main mirrors just after EoL.
+              # https://github.com/rust-lang/rust/pull/126352
+              sed -i /etc/yum.repos.d/*.repo -e 's!^mirrorlist!#mirrorlist!' \
+                -e 's!^#baseurl=http://mirror.centos.org/!baseurl=https://vault.centos.org/!'
+              sed -i 's/enabled=1/enabled=0/' /etc/yum/pluginconf.d/fastestmirror.conf
+              if [ "${CONTAINER}" = 'centos:6' ]; then
+                # CentOS 6's git (1.7.1) has no --local/--no-recurse-submodules.
+                # And even if we don't pass those flags, that version of git will not work
+                # anyway due to of "fatal: Couldn't find remote ref" error.
+                retry yum install -y openssh-clients perl perl-Error perl-TermReadKey rsync
+                retry rpm -i \
+                  https://vault.ius.io/el6/x86_64/packages/p/perl-Git18-1.8.5.5-4.ius.el6.noarch.rpm \
+                  https://vault.ius.io/el6/x86_64/packages/g/git18-1.8.5.5-4.ius.el6.x86_64.rpm
               fi
-            done
-            "$@"
-          }
-          # https://repology.org/project/opendoas/versions
-          case "${CONTAINER}" in
-            debian* | ubuntu*) retry /usr/bin/apt-get -o Acquire::Retries=10 -qq update && /usr/bin/apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends opendoas ;;
-            fedora*) retry /usr/bin/dnf install -y opendoas ;;
-            alpine*) retry /sbin/apk --no-cache add doas ;;
-            *) exit 1 ;;
+              ;;
+            openwrt/rootfs:x86-64-25.*)
+              # Install bash and git without git-http
+              retry /usr/bin/apk --no-cache add bash git
+              ;;
           esac
-          printf 'permit nopass :%s\n' "${USER:-root}" >>/etc/doas.conf
+          case "${MATRIX_BASH}" in
+            msys2)
+              printf '%s\n' 'C:\msys64\mingw32\bin' >>"${GITHUB_PATH}"
+              printf '%s\n' 'C:\msys64\usr\bin' >>"${GITHUB_PATH}"
+              ;;
+            cygwin)
+              retry choco install --no-progress --requirechecksums cygwin
+              printf '%s\n' 'C:\tools\cygwin\bin' >>"${GITHUB_PATH}"
+              printf '%s\n' 'C:\tools\cygwin\usr\bin' >>"${GITHUB_PATH}"
+              ;;
+          esac
+          case "${MATRIX_SUDO}" in
+            sudo)
+              case "${CONTAINER}" in
+                debian* | ubuntu*) retry /usr/bin/apt-get -o Acquire::Retries=10 -qq update && /usr/bin/apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends sudo ;;
+                almalinux*-minimal) retry /usr/bin/microdnf install -y sudo ;;
+                fedora* | almalinux*) retry /usr/bin/dnf install -y sudo ;;
+                centos*) retry /usr/bin/yum install -y sudo ;;
+                opensuse*) retry /usr/bin/zypper install -y sudo ;;
+                alpine*) retry /sbin/apk --no-cache add sudo ;;
+                openwrt/rootfs:x86-64-1[0-9].* | openwrt/rootfs:x86-64-2[0-4].*)
+                  /bin/mkdir -p -- /var/lock
+                  retry /bin/opkg update
+                  retry /bin/opkg install sudo
+                  ;;
+                openwrt*) retry /usr/bin/apk --no-cache add sudo ;;
+                archlinux*) retry /usr/bin/pacman -Sy --noconfirm sudo ;;
+                *) exit 1 ;;
+              esac
+              ;;
+            doas)
+              # https://repology.org/project/opendoas/versions
+              case "${CONTAINER}" in
+                debian* | ubuntu*) retry /usr/bin/apt-get -o Acquire::Retries=10 -qq update && /usr/bin/apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends opendoas ;;
+                fedora*) retry /usr/bin/dnf install -y opendoas ;;
+                alpine*) retry /sbin/apk --no-cache add doas ;;
+                *) exit 1 ;;
+              esac
+              printf 'permit nopass :%s\n' "${USER:-root}" >>/etc/doas.conf
+              ;;
+          esac
         shell: sh -eux {0}
         env:
           CONTAINER: ${{ matrix.container }}
-        if: matrix.sudo == 'doas'
-      - name: Install bash and git without git-http
-        run: /usr/bin/apk --no-cache add bash git
-        shell: sh
-        if: startsWith(matrix.container, 'openwrt/rootfs:x86-64-25.')
+          MATRIX_BASH: ${{ matrix.bash }}
+          MATRIX_SUDO: ${{ matrix.sudo }}
       - uses: $/
       - name: Install requirements for test
         run: |
           retry() {
-            for i in 1 2 3 4 5 6 7 8 9 10; do
-              if "$@"; then
+            local delay status
+            for delay in 0 1 2 4 8 16 32 64; do
+              if [[ "${delay}" != 0 ]]; then
+                printf >&2 '%s fetch failed, retrying in %s seconds...\n' "$2" "${delay}"
+                sleep "${delay}"
+              fi
+              status=0
+              "$@" || status=$?
+              if [[ "${status}" == 0 ]]; then
                 return 0
-              else
-                sleep "${i}"
               fi
             done
-            "$@"
+            return "${status}"
           }
           case "${CONTAINER}" in
             debian/eol* | debian:9-* | debian:10-* | ubuntu:20.* | ubuntu:1[0-9].*)  retry /usr/bin/apt-get -o Acquire::Retries=10 -qq update && retry /usr/bin/apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends bsdmainutils ;;

@@ -29,11 +29,11 @@ resolve_path() {
       return
     fi
   done
-  if [[ -e /etc/NIXOS ]] && [[ -x /run/current-system/sw/bin/"$1" ]]; then
+  if [[ -e /etc/NIXOS && -x /run/current-system/sw/bin/"$1" ]]; then
     printf '/run/current-system/sw/bin/%s\n' "$1"
-  elif [[ -e /etc/NIXOS ]] && [[ -x /run/wrappers/bin/"$1" ]]; then
+  elif [[ -e /etc/NIXOS && -x /run/wrappers/bin/"$1" ]]; then
     printf '/run/wrappers/bin/%s\n' "$1"
-  elif [[ -e /etc/nix ]] && [[ -x /root/.nix-profile/bin/"$1" ]]; then
+  elif [[ -e /etc/nix && -x /root/.nix-profile/bin/"$1" ]]; then
     printf '/root/.nix-profile/bin/%s\n' "$1"
   fi
 }
@@ -41,12 +41,10 @@ resolve_path() {
 # ------------------------------------------------------------------------------
 # Preparation
 
-case "${RUNNER_OS}" in
-  Windows)
-    # See action.yml.
-    printf '' >|"${USERPROFILE}/.checkout-action-init"
-    ;;
-esac
+if [[ "${RUNNER_OS}" == Windows ]]; then
+  # See action.yml.
+  printf '' >|"${USERPROFILE}/.checkout-action-init"
+fi
 
 token="${INPUT_TOKEN}"
 # This prevents tokens from being exposed to subprocesses via environment variables.
@@ -167,7 +165,7 @@ esac
 if [[ -n "${HAS_TOKEN}" ]]; then
   od=$(resolve_path od)
   hexdump=$(resolve_path hexdump)
-  if [[ -z "${od}" ]] && [[ -z "${hexdump}" ]]; then
+  if [[ -z "${od}" && -z "${hexdump}" ]]; then
     bail "neither od nor hexdump is unavailable at standard location; aborting due to security reasons because 'token' input option is set"
   fi
 fi
@@ -209,7 +207,7 @@ if [[ -n "${HAS_TOKEN}" ]]; then
   # Sanitize inputs and runner-provided environment variables for credential helper which uses line-separated format.
   # Also sanitize encoded newline (%0a) and carriage return (\r, %0d) for old git affected by CVE-2020-5260/CVE-2024-52006.
   for c in $'\n' '%0a' '%0A' $'\r' '%0d' '%0D'; do
-    if [[ "${protocol}" == *"${c}"* ]] || [[ "${hostname}" == *"${c}"* ]] || [[ "${token}" == *"${c}"* ]]; then
+    if [[ "${protocol}" == *"${c}"* || "${hostname}" == *"${c}"* || "${token}" == *"${c}"* ]]; then
       bail "github.server_url and 'token' input option must not contain newline"
     fi
   done

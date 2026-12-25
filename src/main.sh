@@ -201,7 +201,8 @@ wd="${PWD}"
 # Since we disable template at git init, they normally do nothing, and in compromised environments
 # (or environments that were previously compromised and only incompletely repaired) they can lead to
 # arbitrary code execution.
-common_args=(-c core.hooksPath=/dev/null -c core.fsmonitor=false)
+# maintenance.auto takes precedence over gc.auto that we set later.
+common_args=(-c core.hooksPath=/dev/null -c core.fsmonitor=false -c maintenance.auto=false)
 # hooksPath=/dev/null doesn't disable config-based hooks added in Git 2.54:
 # https://github.blog/open-source/git/highlights-from-git-2-54/#h-config-based-hooks
 # So, disable them individually. This is not resistant to TOCTOU attacks, but AFAIK,

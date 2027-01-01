@@ -34,7 +34,6 @@ mageia
 manjarolinux
 microdnf
 mirrorlist
-NIXOS
 nopass
 opendoas
 openeuler
